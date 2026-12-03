@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
+import { LoadingSpinner } from "@/components/loading-spinner";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [error, setError] = useState("");
@@ -110,12 +111,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   if (checkingAuth) {
     return (
-      <main
-        className="auth-page auth-page-loading"
-        aria-busy="true"
-        aria-live="polite"
-      >
-        <div className="auth-loading-card">Checking your session…</div>
+      <main className="auth-page auth-page-loading" aria-busy="true">
+        <LoadingSpinner label="Checking your session" />
       </main>
     );
   }

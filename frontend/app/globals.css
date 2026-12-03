@@ -811,15 +811,6 @@ a {
   min-height: 100vh
 }
 
-.auth-loading-card {
-  padding: 18px 22px;
-  border: 1px solid #d9e4dd;
-  border-radius: 16px;
-  background: #fff;
-  color: var(--deep);
-  font-weight: 700
-}
-
 .auth-page {
   min-height: 100vh;
   display: grid;
