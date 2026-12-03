@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
+import { BrandMark } from "@/components/brand-mark";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [error, setError] = useState("");
@@ -123,7 +124,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     <main className="auth-page">
       <div className="auth-card">
         <Link href="/" className="auth-brand">
-          <span className="auth-mark" />
+          <BrandMark size={34} />
           {process.env.NEXT_PUBLIC_WEBSITE_NAME ?? "Investment"}
         </Link>
         <div className="auth-copy">

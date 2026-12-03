@@ -2,6 +2,7 @@
 
 import { ArrowRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { BrandMark } from "@/components/brand-mark";
 
 export function LandingHeader({
   siteName,
@@ -36,12 +37,7 @@ export function LandingHeader({
     <header className="landing-header">
       <nav className="landing-nav" aria-label="Main navigation">
         <a className="landing-brand" href="/">
-          <span className="brand-mark" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
+          <BrandMark size={34} />
           {siteName}
         </a>
         <div className={`landing-nav-links ${menuOpen ? "is-open" : ""}`}>

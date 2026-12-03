@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { BrandMark } from "@/components/brand-mark";
 import {
   BarChart3,
   ChevronRight,
@@ -59,12 +60,7 @@ export function DashboardNavigation() {
         className={`portal-sidebar ${collapsed ? "is-collapsed" : ""} ${open ? "is-open" : ""}`}
       >
         <div className="portal-brand">
-          <span className="brand-symbol">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
+          <BrandMark size={38} />
           <strong>{websiteName}</strong>
           <button
             className="sidebar-close"
