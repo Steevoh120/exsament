@@ -150,7 +150,6 @@ export default function WithdrawPage() {
                   <input
                     type="number"
                     min="100"
-                    max="100000"
                     step="0.01"
                     value={amount}
                     onChange={(event) => setAmount(event.target.value)}
@@ -158,7 +157,7 @@ export default function WithdrawPage() {
                     required
                   />
                 </div>
-                <small>Minimum KES 100.00 · Maximum KES 100,000.00</small>
+                <small>Minimum KES 100.00</small>
               </label>
               <label>
                 <span>Phone number</span>
