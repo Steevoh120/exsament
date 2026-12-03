@@ -125,7 +125,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <div className="auth-card">
         <Link href="/" className="auth-brand">
           <BrandMark size={34} />
-          {process.env.NEXT_PUBLIC_WEBSITE_NAME ?? "Investment"}
+          <span className="brand-name">
+            {process.env.NEXT_PUBLIC_WEBSITE_NAME ?? "Investment"}
+          </span>
         </Link>
         <div className="auth-copy">
           <p className="eyebrow">

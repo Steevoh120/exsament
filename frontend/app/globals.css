@@ -3375,3 +3375,17 @@ a {
 .chart-bars i {
   width: 11%;
 }
+
+/* Brand lockup: nudge the wordmark down so it sits at the optical middle of the logo tile */
+.landing-brand .brand-name,
+.auth-brand .brand-name {
+  position: relative;
+  top: 2px;
+  line-height: 1;
+}
+
+.portal-brand strong {
+  align-self: flex-start;
+  line-height: 38px;
+  padding-top: 2px;
+}

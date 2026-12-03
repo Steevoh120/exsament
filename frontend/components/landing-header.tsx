@@ -38,7 +38,7 @@ export function LandingHeader({
       <nav className="landing-nav" aria-label="Main navigation">
         <a className="landing-brand" href="/">
           <BrandMark size={34} />
-          {siteName}
+          <span className="brand-name">{siteName}</span>
         </a>
         <div className={`landing-nav-links ${menuOpen ? "is-open" : ""}`}>
           {links.map(([label, href]) => (
