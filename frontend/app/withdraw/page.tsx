@@ -138,8 +138,7 @@ export default function WithdrawPage() {
             </div>
             <h2>Withdrawal request</h2>
             <p className="deposit-intro">
-              Your request will remain pending until it is reviewed and approved
-              by an administrator.
+              Your request will be processed to your registered Phone Number.
             </p>
             <form className="deposit-form" onSubmit={submit}>
               <label>
