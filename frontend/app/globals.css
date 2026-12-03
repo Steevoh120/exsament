@@ -10,6 +10,7 @@
   --green: #91e85a;
   --deep: #003e34;
   --soft: #f5f7f5;
+  --footer-height: 40px;
   --black: #181a19;
 }
 
@@ -29,10 +30,12 @@ body {
 }
 
 .site-footer {
+  min-height: var(--footer-height);
   padding: 8px 180px 16px 16px;
   color: var(--muted);
   text-align: center;
   font-size: 12px;
+  line-height: 16px;
 }
 
 .site-footer p {
@@ -51,7 +54,7 @@ a {
 }
 
 .loading-state {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--footer-height));
   display: grid;
   place-items: center;
   color: var(--deep);
@@ -236,7 +239,7 @@ a {
 }
 
 .portal-shell {
-  min-height: calc(100vh - 56px);
+  min-height: calc(100vh - var(--footer-height));
   padding: 24px;
   display: flex;
   gap: 18px;
@@ -247,7 +250,7 @@ a {
   position: sticky;
   top: 24px;
   align-self: flex-start;
-  height: calc(100vh - 48px);
+  height: calc(100vh - var(--footer-height) - 48px);
   width: 270px;
   flex: 0 0 270px;
   background: var(--panel);
@@ -812,11 +815,11 @@ a {
 .auth-page-loading {
   display: grid;
   place-items: center;
-  min-height: 100vh
+  min-height: calc(100vh - var(--footer-height))
 }
 
 .auth-page {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--footer-height));
   display: grid;
   place-items: center;
   padding: 32px 18px;
