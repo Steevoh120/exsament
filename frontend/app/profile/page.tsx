@@ -13,8 +13,19 @@ import {
 import { DashboardNavigation } from "@/components/dashboard-navigation";
 import { LoadingSpinner } from "@/components/loading-spinner";
 import { useToast } from "@/components/toast-provider";
+import {
+  PHONE_HINT,
+  PHONE_PATTERN,
+  PHONE_PLACEHOLDER,
+  sanitizePhoneInput,
+} from "@/lib/phone";
 
-type User = { name: string; phone: string; referral_code: string };
+type User = {
+  name: string;
+  phone: string;
+  email: string | null;
+  referral_code: string;
+};
 const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 const fetcher = (url: string) =>
   fetch(url, {
@@ -30,6 +41,7 @@ export default function ProfilePage() {
   const { data: user, error, mutate } = useSWR<User>(`${apiUrl}/user`, fetcher);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
@@ -40,6 +52,7 @@ export default function ProfilePage() {
     if (user) {
       setName(user.name);
       setPhone(user.phone);
+      setEmail(user.email ?? "");
     }
   }, [user]);
   if (error)
@@ -78,7 +91,7 @@ export default function ProfilePage() {
     event.preventDefault();
     setSavingProfile(true);
     try {
-      await request("/profile", { name, phone });
+      await request("/profile", { name, phone, email });
       await mutate();
       showToast("Profile details updated.", "success");
     } catch (error) {
@@ -162,8 +175,29 @@ export default function ProfilePage() {
                 Phone number
                 <input
                   value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
-                  inputMode="tel"
+                  onChange={(event) =>
+                    setPhone(sanitizePhoneInput(event.target.value))
+                  }
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  placeholder={PHONE_PLACEHOLDER}
+                  pattern={PHONE_PATTERN}
+                  minLength={10}
+                  maxLength={10}
+                  title={PHONE_HINT}
+                  required
+                />
+              </label>
+              <label>
+                Email address
+                <input
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  maxLength={255}
                   required
                 />
               </label>

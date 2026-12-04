@@ -11,7 +11,7 @@ class User extends Authenticatable
 {
     use HasApiTokens, Notifiable;
 
-    protected $fillable = ['name', 'phone', 'password', 'referred_by', 'reference'];
+    protected $fillable = ['name', 'phone', 'email', 'password', 'referred_by', 'reference'];
     protected $hidden = ['password', 'remember_token'];
 
     protected static function booted(): void

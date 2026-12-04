@@ -39,7 +39,7 @@ Route::middleware([
         Route::post('/investments', [InvestmentController::class, 'store']);
         Route::get('/user', function (Request $request) {
             $user = $request->user();
-            return response()->json($user->only(['uuid', 'name', 'phone', 'balance', 'investments', 'withdrawals', 'referral_code']));
+            return response()->json($user->only(['uuid', 'name', 'phone', 'email', 'balance', 'investments', 'withdrawals', 'referral_code']));
         });
     });
 });

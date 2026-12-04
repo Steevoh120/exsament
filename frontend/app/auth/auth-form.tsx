@@ -5,6 +5,12 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { LoadingSpinner } from "@/components/loading-spinner";
+import {
+  PHONE_HINT,
+  PHONE_PATTERN,
+  PHONE_PLACEHOLDER,
+  sanitizePhoneInput,
+} from "@/lib/phone";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [error, setError] = useState("");
@@ -64,15 +70,19 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     setMessage("");
     setLoading(true);
     const form = new FormData(event.currentTarget);
-    const payload = {
-      name: form.get("name"),
-      phone: form.get("phone"),
-      password: form.get("password"),
-      password_confirmation: form.get("password_confirmation"),
-      referral_code: isRegister
-        ? new URLSearchParams(window.location.search).get("ref")
-        : null,
-    };
+    const payload = isRegister
+      ? {
+          name: form.get("name"),
+          phone: form.get("phone"),
+          email: form.get("email"),
+          password: form.get("password"),
+          password_confirmation: form.get("password_confirmation"),
+          referral_code: new URLSearchParams(window.location.search).get("ref"),
+        }
+      : {
+          login: String(form.get("login") ?? "").trim(),
+          password: form.get("password"),
+        };
     try {
       const response = await fetch(
         `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api"}/${isRegister ? "register" : "login"}`,
@@ -161,34 +171,71 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               )}
             </label>
           )}
-          <label>
-            <span className="field-label">
-              Phone number <span aria-hidden="true">*</span>
-            </span>
-            <input
-              name="phone"
-              type="tel"
-              placeholder="07XXXXXXXX"
-              inputMode="numeric"
-              required
-              pattern="07[0-9]{8}"
-              minLength={10}
-              maxLength={10}
-              aria-describedby="phone-format"
-              onChange={(event) => {
-                const value = event.currentTarget.value;
-                const digits = value.replace(/\D/g, "");
-                event.currentTarget.value =
-                  digits === "" || digits === "0" || digits.startsWith("07")
-                    ? digits.slice(0, 10)
-                    : "";
-              }}
-            />
-            <small id="phone-format">Format: 07 followed by 8 digits</small>
-            {fieldErrors.phone && (
-              <small className="field-error">{fieldErrors.phone[0]}</small>
-            )}
-          </label>
+          {isRegister ? (
+            <>
+              <label>
+                <span className="field-label">
+                  Phone number <span aria-hidden="true">*</span>
+                </span>
+                <input
+                  name="phone"
+                  type="tel"
+                  placeholder={PHONE_PLACEHOLDER}
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  required
+                  pattern={PHONE_PATTERN}
+                  minLength={10}
+                  maxLength={10}
+                  aria-describedby="phone-format"
+                  onChange={(event) => {
+                    event.currentTarget.value = sanitizePhoneInput(
+                      event.currentTarget.value,
+                    );
+                  }}
+                />
+                <small id="phone-format">{PHONE_HINT}</small>
+                {fieldErrors.phone && (
+                  <small className="field-error">{fieldErrors.phone[0]}</small>
+                )}
+              </label>
+              <label>
+                <span className="field-label">
+                  Email address <span aria-hidden="true">*</span>
+                </span>
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  required
+                  maxLength={255}
+                />
+                {fieldErrors.email && (
+                  <small className="field-error">{fieldErrors.email[0]}</small>
+                )}
+              </label>
+            </>
+          ) : (
+            <label>
+              <span className="field-label">
+                Phone number or email <span aria-hidden="true">*</span>
+              </span>
+              <input
+                name="login"
+                type="text"
+                placeholder="07XXXXXXXX or you@example.com"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+                maxLength={255}
+              />
+              {fieldErrors.login && (
+                <small className="field-error">{fieldErrors.login[0]}</small>
+              )}
+            </label>
+          )}
           <label>
             <span className="field-label">
               Password <span aria-hidden="true">*</span>
