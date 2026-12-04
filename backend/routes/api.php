@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DepositController;
 use App\Http\Controllers\WithdrawalController;
@@ -23,6 +24,8 @@ Route::middleware([
     Route::get('/packages', [InvestmentController::class, 'packages']);
     Route::middleware('auth:sanctum')->get('/referrals', [ReferralController::class, 'index']);
     Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1');
     Route::post('/deposit/callback', [DepositController::class, 'mpesaCallback'])->name('mpesacallback');
     Route::post('/deposit/payment/confirm', [DepositController::class, 'ConfirmPayment']);
 

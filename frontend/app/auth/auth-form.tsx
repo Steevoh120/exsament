@@ -270,6 +270,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               )}
             </label>
           )}
+          {!isRegister && (
+            <p className="auth-forgot">
+              <Link href="/forgot-password">Forgot password?</Link>
+            </p>
+          )}
           <button type="submit" disabled={loading}>
             {loading
               ? "Please wait…"
