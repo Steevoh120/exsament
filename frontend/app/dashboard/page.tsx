@@ -14,9 +14,12 @@ import {
 import { useToast } from "@/components/toast-provider";
 import { DashboardNavigation } from "@/components/dashboard-navigation";
 import { LoadingSpinner } from "@/components/loading-spinner";
+import { QuickDepositForm } from "@/components/quick-deposit-form";
+import { QuickWithdrawForm } from "@/components/quick-withdraw-form";
 
 type User = {
   name: string;
+  phone: string;
   balance: string;
   investments: string;
   withdrawals: string;
@@ -144,6 +147,10 @@ export default function DashboardPage() {
             <strong>{formatKes(user.withdrawals)}</strong>
             <small>Processed from your account</small>
           </article>
+        </div>
+        <div className="quick-actions-grid">
+          <QuickDepositForm defaultPhone={user.phone ?? ""} />
+          <QuickWithdrawForm phone={user.phone ?? ""} balance={user.balance} />
         </div>
         <div className="dashboard-content-grid">
           <section className="overview-panel recent-investments-panel">
