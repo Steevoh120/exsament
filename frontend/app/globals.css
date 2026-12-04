@@ -2464,15 +2464,48 @@ a {
     position: fixed;
     z-index: 20;
     inset: 0 auto 0 0;
-    height: auto;
+    height: 100vh;
+    height: 100dvh;
     width: 280px;
     max-width: 85vw;
+    padding: calc(20px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));
     border-radius: 0 24px 24px 0;
+    box-shadow: 0 0 40px rgba(0, 30, 25, .18);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     transform: translateX(-105%);
   }
 
   .portal-sidebar .portal-brand {
-    height: 72px
+    flex: none;
+    height: 56px;
+    align-items: center;
+    margin-bottom: 12px
+  }
+
+  .portal-sidebar .portal-nav {
+    flex: none
+  }
+
+  .portal-sidebar .portal-nav-item {
+    min-height: 46px;
+    font-size: 14px
+  }
+
+  .portal-sidebar .portal-logout {
+    flex: none;
+    margin-top: 16px
+  }
+
+  .sidebar-close {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    color: var(--deep)
   }
 
   .portal-sidebar.is-open {
@@ -2488,10 +2521,6 @@ a {
   .portal-sidebar.is-collapsed .nav-chevron,
   .portal-sidebar.is-collapsed .portal-help {
     display: block;
-  }
-
-  .sidebar-close {
-    display: block
   }
 
   .portal-scrim {
