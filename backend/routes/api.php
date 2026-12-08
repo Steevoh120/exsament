@@ -14,11 +14,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware([
-    EncryptCookies::class,
-    AddQueuedCookiesToResponse::class,
-    StartSession::class,
-])->group(function () {
+Route::middleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class])->group(function () {
     Route::post('/register', [RegisteredUserController::class, 'store']);
     Route::get('/referrals/lookup', [ReferralController::class, 'show']);
     Route::get('/packages', [InvestmentController::class, 'packages']);
@@ -26,8 +22,6 @@ Route::middleware([
     Route::post('/login', [AuthenticatedSessionController::class, 'store']);
     Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1');
     Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1');
-    Route::post('/deposit/callback', [DepositController::class, 'mpesaCallback'])->name('mpesacallback');
-    Route::post('/deposit/payment/confirm', [DepositController::class, 'ConfirmPayment']);
 
     Route::middleware('auth:web')->group(function () {
         Route::post('/logout', [AuthenticatedSessionController::class, 'destroy']);
@@ -46,3 +40,8 @@ Route::middleware([
         });
     });
 });
+
+Route::post('/deposit/callback', [DepositController::class, 'mpesaCallback'])->name('mpesacallback');
+Route::post('/deposit/payments/validate', [DepositController::class, 'validatePayment'])->name('mpesavalidate');
+Route::post('/deposit/payments/confirm', [DepositController::class, 'ConfirmPayment'])->name('mpesaconfirmation');
+Route::get('c2b/register', [DepositController::class, 'register']);

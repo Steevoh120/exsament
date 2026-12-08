@@ -60,17 +60,17 @@ class DepositController extends Controller
                 $response = json_decode($data);
 
                 if (!isset($response->ResponseCode) || $response->ResponseCode != "0") {
-                    throw new Exception('Failed to process deposit. Please try again.', 500);
+                    return response()->json(['message'=>'Failed to process deposit. Please try again.1'], 500);
                 }
             } else {
-                throw new Exception('Failed to process deposit. Please try again.', 500);
+                return response()->json(['message'=>'Failed to process deposit. Please try again.2'], 500);
             }
 
             return response()->json([
                 'message' => 'Deposit request initiated.',
             ], 201);
         } catch (\Exception $e) {
-            throw new Exception('Failed to process deposit. Please try again.', 500);
+            return response()->json(['message'=>'Failed to process deposit. Please try again.3'], 500);
         }
     }
 
@@ -154,8 +154,12 @@ class DepositController extends Controller
         return json_last_error() === JSON_ERROR_NONE;
     }
 
-    public function mpesaCallback()
+    public function mpesaCallback(Request $request)
     {
+        $data = $request->getContent();
+        
+        Log::info($data);
+        
         return response()->json([
             'ResultCode' => 0,
             'ResultDesc' => 'Accepted',
@@ -165,6 +169,8 @@ class DepositController extends Controller
     public function ConfirmPayment(Request $request)
     {
         $data = $request->getContent();
+        
+        Log::info($data);
 
         $json = json_decode($data);
 
@@ -199,5 +205,26 @@ class DepositController extends Controller
         }
 
         return response()->json(['success' => 'success']);
+    }
+    
+    public function register()
+    {
+        $url = 'https://api.safaricom.co.ke/mpesa/c2b/v2/registerurl';
+
+       return $body = json_encode([
+            "ShortCode" =>  env('C2B_SHORTCODE'),
+            "ResponseType" => "Completed",
+            "ConfirmationURL" => route('mpesaconfirmation'),
+            "ValidationURL" => route('mpesavalidate')
+        ]);
+
+        return $this->submit_request($url, $body);
+    }
+    
+    public function validatePayment(){
+        return response()->json([
+            'ResultCode' => 0,
+            'ResultDesc' => 'Accepted',
+        ]);
     }
 }
