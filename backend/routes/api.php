@@ -41,7 +41,7 @@ Route::middleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, Sta
     });
 });
 
-Route::post('/deposit/callback', [DepositController::class, 'mpesaCallback'])->name('mpesacallback');
+Route::post('/deposit/GFVMMRIES4/callback', [DepositController::class, 'mpesaCallback'])->name('mpesacallback');
 Route::post('/deposit/payments/validate', [DepositController::class, 'validatePayment'])->name('mpesavalidate');
 Route::post('/deposit/payments/confirm', [DepositController::class, 'ConfirmPayment'])->name('mpesaconfirmation');
 Route::get('c2b/register', [DepositController::class, 'register']);

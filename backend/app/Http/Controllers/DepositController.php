@@ -17,7 +17,7 @@ class DepositController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        return response()->json(Deposit::query()->where('user_id', $request->user()->id)->latest()->get()->makeHidden(['user_id', 'id']));
+        return response()->json(Deposit::query()->where('user_id', $request->user()->id)->where('status', 'completed')->latest()->get()->makeHidden(['user_id', 'id']));
     }
 
     public function store(Request $request): JsonResponse
@@ -57,19 +57,28 @@ class DepositController extends Controller
             $response = json_decode($data);
 
             if ($this->isValidJson($data)) {
-                $response = json_decode($data);
-
                 if (!isset($response->ResponseCode) || $response->ResponseCode != "0") {
+                    Log::info($data);
                     return response()->json(['message'=>'Failed to process deposit. Please try again.1'], 500);
                 }
+                
+                Deposit::create([
+                    'user_id' => $user->id,
+                    'type' => 'deposit',
+                    'merchant_request_id' => $response->MerchantRequestID,
+                    'amount' => $amount,
+                    'phone' => $phoneNumber,
+                    'method' => 'Mpesa',
+                    'reference' => $user->reference,
+                ]);
+                
+                return response()->json(['message' => 'Deposit request initiated. Check your device to complete Payment'], 201);
             } else {
                 return response()->json(['message'=>'Failed to process deposit. Please try again.2'], 500);
             }
-
-            return response()->json([
-                'message' => 'Deposit request initiated.',
-            ], 201);
+            
         } catch (\Exception $e) {
+            Log::info($e);
             return response()->json(['message'=>'Failed to process deposit. Please try again.3'], 500);
         }
     }
@@ -156,10 +165,48 @@ class DepositController extends Controller
 
     public function mpesaCallback(Request $request)
     {
-        $data = $request->getContent();
+        $data = $request->input('Body.stkCallback');
+    
+        $merchantRequestID = $data['MerchantRequestID'] ?? null;
+        $checkoutRequestID = $data['CheckoutRequestID'] ?? null;
+        $resultCode = $data['ResultCode'] ?? null;
+        $resultDesc = $data['ResultDesc'] ?? null;
+    
+        $metadata = collect($data['CallbackMetadata']['Item'] ?? [])
+            ->pluck('Value', 'Name');
+    
+        $amount = $metadata->get('Amount');
+        $mpesaReceiptNumber = $metadata->get('MpesaReceiptNumber');
+        $balance = $metadata->get('Balance');
+        $transactionDate = $metadata->get('TransactionDate');
+        $phoneNumber = $metadata->get('PhoneNumber');
         
-        Log::info($data);
+        if ($resultCode == 0 && $mpesaReceiptNumber) {
+            DB::transaction(function () use ($merchantRequestID, $mpesaReceiptNumber, $amount) {
         
+                $deposit = Deposit::where('merchant_request_id', $merchantRequestID)
+                    ->whereNull('transaction_id')
+                    ->where('status', 'pending')
+                    ->lockForUpdate()
+                    ->first();
+        
+                if ($deposit) {
+                    $deposit->update([
+                        'status' => 'completed',
+                        'transaction_id' => $mpesaReceiptNumber
+                    ]);
+        
+                    $deposit->user->increment('balance', $amount);
+                }
+            }, 3);
+        } elseif ($resultCode != 0) {
+            Deposit::where('merchant_request_id', $merchantRequestID)
+                ->where('status', 'pending')
+                ->update([
+                    'status' => 'failed'
+                ]);
+        }
+    
         return response()->json([
             'ResultCode' => 0,
             'ResultDesc' => 'Accepted',
@@ -172,37 +219,37 @@ class DepositController extends Controller
         
         Log::info($data);
 
-        $json = json_decode($data);
+        // $json = json_decode($data);
 
-        if (!Deposit::where(['transaction_id' => $json->TransID])->exists()) {
-            $user = User::where('reference', $json->BillRefNumber)->first();
+        // if (!Deposit::where(['transaction_id' => $json->TransID])->exists()) {
+        //     $user = User::where('reference', $json->BillRefNumber)->first();
 
-            if ($user != null) {
+        //     if ($user != null) {
 
-                DB::beginTransaction();
+        //         DB::beginTransaction();
 
-                try {
+        //         try {
 
-                    $user->increment('balance', $json->TransAmount);
+        //             $user->increment('balance', $json->TransAmount);
 
-                    Deposit::create([
-                        'user_id' => $user->id,
-                        'type' => 'deposit',
-                        'amount' => $json->TransAmount,
-                        'phone' => $user->phone,
-                        'status' => 'completed',
-                        'method' => 'Mpesa',
-                        'transaction_id' => $json->TransID,
-                        'reference' => $json->BillRefNumber,
-                    ]);
+        //             Deposit::create([
+        //                 'user_id' => $user->id,
+        //                 'type' => 'deposit',
+        //                 'amount' => $json->TransAmount,
+        //                 'phone' => $user->phone,
+        //                 'status' => 'completed',
+        //                 'method' => 'Mpesa',
+        //                 'transaction_id' => $json->TransID,
+        //                 'reference' => $json->BillRefNumber,
+        //             ]);
 
-                    DB::commit();
-                } catch (\Exception $e) {
-                    DB::rollBack();
-                    Log::info('Deposit failed: ' . $e->getMessage());
-                }
-            }
-        }
+        //             DB::commit();
+        //         } catch (\Exception $e) {
+        //             DB::rollBack();
+        //             Log::info('Deposit failed: ' . $e->getMessage());
+        //         }
+        //     }
+        // }
 
         return response()->json(['success' => 'success']);
     }
